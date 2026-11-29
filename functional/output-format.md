@@ -64,6 +64,7 @@ The inputs of the [instance generator](instances.md#generation-procedure), so th
 |---|---|---|
 | `seed` | int | master seed (same as `parameters.seed`) |
 | `count`, `min_items`, `max_items`, `max_coefficient`, `capacity_ratio` | number | the `instances` block of the [parameters](parameters.md#instances) (same as `parameters.instances`) |
+| `capacity_items` | number | written instead of `capacity_ratio` when the capacity is a number of average items (server runs of [cargo loading](parameters.md#use-cases), since 2026-11-28); exactly one of the two |
 | `correlation` | object | `families` (string[]), `weak_noise_ratio`, `strong_offset_ratio` ([parameters](parameters.md#instances)); written since 2026-11-26, optional in `schema_version` 4: a file without it was generated with the defaults |
 
 ### `environment`
@@ -165,11 +166,11 @@ The input of a server run (`POST /api/v1/runs`) and of the benchmarks' `--reques
 
 | Field | Type | Meaning |
 |---|---|---|
-| `use_case` | string | optional [use case](parameters.md#use-cases) (`cargo_loading`, `cutting_stock`); the server rejects instance settings outside its rules; absent = none. Server runs keep it in `server.request`; the benchmarks ignore it |
+| `use_case` | string | optional [use case](parameters.md#use-cases) (`cargo_loading`, `cutting_stock`); the server rejects instance settings outside its rules, and algorithms outside its list; absent = none. Server runs keep it in `server.request`; the benchmarks ignore it |
 | `environments` | string[] | `matlab`, `python` (default both; the benchmarks ignore it) |
 | `computers` | object | optional worker computer per environment, `{<env>: <id>}` with `c7g.xlarge-spot` (default), `c7g.xlarge-on-demand`, `c7g.2xlarge-spot`, `c7g.4xlarge-spot`; Spot falls back to on-demand without capacity. Server runs only (worker jobs and the benchmarks never see it); kept in `server.request`. Source: `knapsack-server/libs/contracts/src/computers.ts` |
 | `seed` | int | master seed (default 2026) |
-| `instances` | object | part of the [`instances` block](parameters.md#instances): `count` (≤ 100 on the server), `min_items`, `max_items`, `max_coefficient`, `capacity_ratio` |
+| `instances` | object | part of the [`instances` block](parameters.md#instances): `count` (≤ 100 on the server), `min_items`, `max_items` (≤ 200 on the server, unless the use case sets them), `max_coefficient`, and `capacity_ratio` (default 0.5) or `capacity_items`, not both |
 | `algorithms` | string[] | ids to run; the reference `dp` is always added (default: all) |
 | `algorithm_config` | object | `{<id>: partial settings}`, merged into the defaults and checked against that algorithm's `config` schema; an unknown key is an error (server: `repeats` ≤ 5) |
 

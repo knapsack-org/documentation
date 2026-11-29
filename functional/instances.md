@@ -22,7 +22,7 @@ All products stay below $2^{53}$, so double-precision arithmetic is exact in eve
 
 ## Generation procedure
 
-Inputs: `seed` and the `instances` block: `count` ($N$), `min_items`, `max_items`, `max_coefficient` ($R$), `capacity_ratio` ($\rho$) and the `correlation` block: `families` (list $F_1 \dots F_m$, $1 \le m \le 3$, distinct), `weak_noise_ratio` ($\alpha$) and `strong_offset_ratio` ($\delta$), both in $[0, 1]$. See [parameters](parameters.md#instances). Invalid correlation settings stop the run with an error.
+Inputs: `seed` and the `instances` block: `count` ($N$), `min_items`, `max_items`, `max_coefficient` ($R$), `capacity_ratio` ($\rho$) or `capacity_items` ($s$, one of the two) and the `correlation` block: `families` (list $F_1 \dots F_m$, $1 \le m \le 3$, distinct), `weak_noise_ratio` ($\alpha$) and `strong_offset_ratio` ($\delta$), both in $[0, 1]$. See [parameters](parameters.md#instances). Invalid correlation settings stop the run with an error.
 
 One generator state is started from `seed` and carried through all instances, in order. For instance $k = 1 \dots N$:
 
@@ -40,7 +40,7 @@ One generator state is started from `seed` and carried through all instances, in
 
 With the defaults $\alpha = \delta = 0.1$, $\lfloor 0.1\,R \rfloor = \lfloor R/10 \rfloor$ for every integer $R$ (the double nearest 0.1 is slightly above it), so the instances are the same as before the correlation settings existed (2026-11-26). $\alpha = 0$ gives $v = w$.
 
-5. **Capacity** — $C = \lfloor \rho \sum_i w_i \rfloor$.
+5. **Capacity** — $C = \lfloor \rho \sum_i w_i \rfloor$; with `capacity_items` $s$ instead, $C = \lfloor s \sum_i w_i / n_k \rfloor$, the weight of $s$ average items of the instance, so the capacity stays near $s$ items whatever $n_k$ (cargo loading: the ship). Only the server's generator (`knapsack-server/libs/instances`) takes `capacity_items`; the benchmarks read the capacity from the instance file.
 
 ## Defaults and resulting set
 

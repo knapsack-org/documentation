@@ -14,6 +14,7 @@ Without a [run request](output-format.md#run-request) the benchmark runs every a
 | `instances.max_items` | `48` | size of the last instance | [instances](instances.md) |
 | `instances.max_coefficient` | `100` | $R$: weights in $1 \dots R$ | [instances](instances.md) |
 | `instances.capacity_ratio` | `0.5` | $\rho$: $C = \lfloor \rho \sum w_i \rfloor$ | [instances](instances.md) |
+| `instances.capacity_items` | absent | $s$: $C = \lfloor s \sum w_i / n \rfloor$, the weight of $s$ average items of the instance, in place of `capacity_ratio` (one of the two; server runs only) | [instances](instances.md#generation-procedure) |
 | `instances.correlation.families` | `["uncorrelated", "weakly_correlated", "strongly_correlated"]` | families rotated in this order (1 to 3 distinct names) | [instances](instances.md#generation-procedure) |
 | `instances.correlation.weak_noise_ratio` | `0.1` | $\alpha$ in $[0, 1]$: weakly correlated noise $\pm\lfloor \alpha R \rfloor$ | [instances](instances.md#generation-procedure) |
 | `instances.correlation.strong_offset_ratio` | `0.1` | $\delta$ in $[0, 1]$: strongly correlated offset $\lfloor \delta R \rfloor$ | [instances](instances.md#generation-procedure) |
@@ -24,27 +25,37 @@ The `instances` block is the instance generator's settings. A run writes it, wit
 
 A server run may name a use case (`use_case` in the [run request](output-format.md#run-request)). It does not change the generator: it presets the `instances` block and restricts it, and the server rejects a request whose settings break its rules (it never adjusts them). Knapview fills in the preset when a use case is picked. A run without one (old runs, uploaded files, command-line runs) is shown as Custom. Source: `knapsack-server/libs/contracts/src/use-cases.ts`.
 
-| `use_case` | `count` | `min_items`, `max_items` | `max_coefficient` | `capacity_ratio` | `correlation` | preset |
+| `use_case` | `count` | `min_items`, `max_items` | `max_coefficient` | capacity | `correlation` | preset |
 |---|---|---|---|---|---|---|
-| `cargo_loading` | 10 to 50 | 2 to 194 | fixed 305 | fixed by the [ship](#cargo-ships): 0.7, 0.75 or 0.5 | families fixed `uncorrelated` | 20 instances, 2 to 40 items, ratio 0.75 (Panamax) |
-| `cutting_stock` | 20 to 100 | 6 to 30 | fixed 200 | fixed 0.4 | families fixed `strongly_correlated`; `strong_offset_ratio` 0.05 to 0.25 | 50 instances, 6 to 30 items, offset 0.1 |
+| `cargo_loading` | 10 to 50 | 2,001 to 3,000 | fixed 305 | fixed `capacity_items` 2,000 (the ship) | families fixed `uncorrelated` | 20 instances, 2,001 to 3,000 items |
+| `cutting_stock` | 20 to 100 | 6 to 30 | fixed 200 | fixed `capacity_ratio` 0.4 | families fixed `strongly_correlated`; `strong_offset_ratio` 0.05 to 0.25 | 50 instances, 6 to 30 items, offset 0.1 |
 
-The generator draws weights and values as integers from 1 to `max_coefficient` and sets $C = \lfloor \rho \sum w \rfloor$ ([instances](instances.md)), so each use case says what one unit stands for:
+A use case that sets the item range sets it for every account type, above the run limit of 200 items; without one, that limit holds. A use case may also list the algorithms its runs may use ([cargo loading](#cargo-loading-algorithms)).
 
-- **Cargo loading** (Marc's container ship). 1 item = 125 containers (real ships hold up to 24,346, a run at most 200 items); 1 weight unit = 100 kg per container, so 12.5 t per item, and 305 units = 30.5 t, the limit of one box. Uncorrelated: freight is paid per container, so value does not follow weight; the value unit has no price. Expected capacity $\rho \times 153\,n \times 12.5$ t: about 57,000 t for 40 items on the Panamax.
+The generator draws weights and values as integers from 1 to `max_coefficient` and sets $C = \lfloor \rho \sum w \rfloor$, or $C = \lfloor s \sum w / n \rfloor$ with `capacity_items` ([instances](instances.md)), so each use case says what one unit stands for:
+
+- **Cargo loading** (Marc's Panamax, ADR 0032). 1 item = one 40 ft container; 1 weight unit = 100 kg, so 305 units = 30.5 t, the limit of one box. The ship takes the weight of 2,000 average containers of the instance ($C = \lfloor 2000 \sum w / n \rfloor$, about $2000 \times 153$ units = 30,600 t; 2,000 forty-foot boxes are about 4,000 TEU, a Panamax) and each instance offers 2,001 to 3,000 containers, so some always stay behind. Uncorrelated: freight is paid per container, so value does not follow weight; the value unit has no price.
 - **Cutting stock** (Léa's bar). 1 weight unit = 1 cm, so orders are 1 cm to 2 m long; 1 value unit = 2 €. The bar is 40 % of the total ordered length, about $0.4 \times 100.5\,n$ cm, so 2.4 m for 6 orders to 12 m for 30. Strongly correlated: price = length + a fixed cutting fee of 5 % to 25 % of 200 units (10 to 50 units; 20 units = 40 € at the preset), so earning most means wasting least wood. Story values not reachable: a 20 cm shortest order (the generator starts at 1) and 5 orders (6 keeps the shortest bar near 2.5 m).
 
-#### Cargo ships
+#### Cargo loading algorithms
 
-`max_items` picks the ship, which fixes `capacity_ratio`; `min_items` does not matter. The ratios are estimates (cargo weight a ship can carry / weight of the containers offered).
+Cargo runs offer `dp`, `bnb`, `greedy`, `ilp` and `ga` only; the server rejects the others. Measured 2026-11-29 on one 3,000-item cargo instance ($C$ = 304,158), one run at a time, default settings (seconds per instance, all repeats):
 
-| Ship | Real containers | `max_items` | `capacity_ratio` |
+| Algorithm | Python | MATLAB (Octave) | Cargo |
 |---|---|---|---|
-| feeder (smallest) | 150 to 1,000 | up to 8 | 0.7 |
-| Panamax (medium, preset) | 1,501 to 5,100 | 9 to 40 | 0.75 |
-| ultra-large (biggest) | 7,251 to 24,346 | 41 to 194 | 0.5 |
+| `dp` (5 repeats) | 11.8 (199 MB) | 86 (0.98 GB) | yes, the reference |
+| `bnb` | 0.1 | 0.5 | yes |
+| `greedy` (20 repeats) | < 0.1 | 0.6 | yes |
+| `ilp` (3 repeats) | 10.9 | 0.6 | yes |
+| `ga` | 7.9 | 2.7 | yes |
+| `sa` | 16 | 262 | no: about 30 min per Octave run of 20 instances on 4 processes |
+| `ising` | 139 (2.4 GB, 41 % below the optimum) | over 400 | no |
+| `qubo`, `qubo_b`, `qc` | over 400 | over 400 | no |
+| `fptas` | error | over 400 | no |
 
-Runs requested under the earlier cargo loading rules still read: stored requests are not checked against the rules again.
+With the five, a preset run (20 instances, 2,001 to 3,000 items, 4 processes) takes about 6 min in Octave and 2 min in Python, inside the 30-minute limit of an environment.
+
+Runs requested under the earlier cargo loading rules (three ships by `max_items`, 1 item = 125 containers, until 2026-11-28) still read: stored requests are not checked against the rules again.
 
 Capacities are expected values: an instance's $C$ follows its drawn weights.
 

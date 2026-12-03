@@ -27,35 +27,21 @@ A server run may name a use case (`use_case` in the [run request](output-format.
 
 | `use_case` | `count` | `min_items`, `max_items` | `max_coefficient` | capacity | `correlation` | preset |
 |---|---|---|---|---|---|---|
-| `cargo_loading` | 10 to 100 | 2,001 to 3,000 | fixed 305 | fixed `capacity_items` 2,000 (the ship) | families fixed `uncorrelated` | 10 instances, 2,001 to 3,000 items |
+| `cargo_loading` | 10 to 100 | 80 to 100 | fixed 59 | fixed `capacity_items` 50 (the ship) | families fixed `uncorrelated` | 10 instances, 80 to 100 items |
 | `cutting_stock` | 20 to 100 | 6 to 30 | fixed 200 | fixed `capacity_ratio` 0.4 | families fixed `strongly_correlated`; `strong_offset_ratio` 0.05 to 0.25 | 50 instances, 6 to 30 items, offset 0.1 |
 
-A use case that sets the item range sets it for every account type, above the run limit of 200 items; without one, that limit holds. The account type also caps `count`: 100 for administrator and premium, 50 for pro, which may only use the computer `c7g.xlarge-spot` (source: `knapsack-server/libs/contracts/src/accounts.ts`). A use case may also list the algorithms its runs may use ([cargo loading](#cargo-loading-algorithms)).
+A use case that sets the item range sets it for every account type, even above the account's item cap; without one, the run limit of 200 items and the account cap hold. The account type also caps `count`: 100 for administrator and premium, 50 for pro, which may only use the computer `c7g.xlarge-spot` (source: `knapsack-server/libs/contracts/src/accounts.ts`). A use case may also list the algorithms its runs may use; none does today ([cargo loading](#cargo-loading-algorithms)).
 
 The generator draws weights and values as integers from 1 to `max_coefficient` and sets $C = \lfloor \rho \sum w \rfloor$, or $C = \lfloor s \sum w / n \rfloor$ with `capacity_items` ([instances](instances.md)), so each use case says what one unit stands for:
 
-- **Cargo loading** (Marc's Panamax, ADR 0032). 1 item = one 40 ft container; 1 weight unit = 100 kg, so 305 units = 30.5 t, the limit of one box. The ship takes the weight of 2,000 average containers of the instance ($C = \lfloor 2000 \sum w / n \rfloor$, about $2000 \times 153$ units = 30,600 t; 2,000 forty-foot boxes are about 4,000 TEU, a Panamax) and each instance offers 2,001 to 3,000 containers, so some always stay behind. Uncorrelated: freight is paid per container, so value does not follow weight; the value unit has no price.
+- **Cargo loading** (Marc's ship, ADR 0032 amended by ADR 0035). 1 item = one 40 ft container; 1 weight unit = 100 kg, and weights run from 1 to 59 units (0.1 to 5.9 t), so the mean is 30 units = 3,000 kg, the standard container. The ship takes the weight of 50 average containers of the instance ($C = \lfloor 50 \sum w / n \rfloor$, about $50 \times 30$ units = 150 t) and each instance offers 80 to 100 containers, so some always stay behind. Uncorrelated: freight is paid per container, so value does not follow weight; the value unit has no price.
 - **Cutting stock** (Léa's bar). 1 weight unit = 1 cm, so orders are 1 cm to 2 m long; 1 value unit = 2 €. The bar is 40 % of the total ordered length, about $0.4 \times 100.5\,n$ cm, so 2.4 m for 6 orders to 12 m for 30. Strongly correlated: price = length + a fixed cutting fee of 5 % to 25 % of 200 units (10 to 50 units; 20 units = 40 € at the preset), so earning most means wasting least wood. Story values not reachable: a 20 cm shortest order (the generator starts at 1) and 5 orders (6 keeps the shortest bar near 2.5 m).
 
 #### Cargo loading algorithms
 
-Cargo runs offer `dp`, `bnb`, `greedy`, `ilp` and `ga` only; the server rejects the others. Measured 2026-11-29 on one 3,000-item cargo instance ($C$ = 304,158), one run at a time, default settings (seconds per instance, all repeats):
+Since 2026-12-03 (ADR 0035, 80 to 100 items) cargo runs offer every algorithm. From 2026-11-29 to then, with 2,001 to 3,000 items, a weight limit of 30.5 t and a ship of 2,000 containers (ADR 0032), they offered only `dp`, `bnb`, `greedy`, `ilp` and `ga`: on one 3,000-item instance `sa` took 262 s in Octave, and `ising`, `qubo`, `qubo_b`, `qc` and `fptas` over 400 s or failed.
 
-| Algorithm | Python | MATLAB (Octave) | Cargo |
-|---|---|---|---|
-| `dp` (5 repeats) | 11.8 (199 MB) | 86 (0.98 GB) | yes, the reference |
-| `bnb` | 0.1 | 0.5 | yes |
-| `greedy` (20 repeats) | < 0.1 | 0.6 | yes |
-| `ilp` (3 repeats) | 10.9 | 0.6 | yes |
-| `ga` | 7.9 | 2.7 | yes |
-| `sa` | 16 | 262 | no: about 30 min per Octave run of 20 instances on 4 processes |
-| `ising` | 139 (2.4 GB, 41 % below the optimum) | over 400 | no |
-| `qubo`, `qubo_b`, `qc` | over 400 | over 400 | no |
-| `fptas` | error | over 400 | no |
-
-With the five, a preset run (20 instances, 2,001 to 3,000 items, 4 processes) takes about 6 min in Octave and 2 min in Python, inside the 30-minute limit of an environment.
-
-Runs requested under the earlier cargo loading rules (three ships by `max_items`, 1 item = 125 containers, until 2026-11-28) still read: stored requests are not checked against the rules again.
+Runs requested under earlier cargo loading rules (three ships by `max_items`, 1 item = 125 containers, until 2026-11-28; 2,001 to 3,000 containers, until 2026-12-03) still read: stored requests are not checked against the rules again.
 
 Capacities are expected values: an instance's $C$ follows its drawn weights.
 

@@ -27,10 +27,10 @@ A server run may name a use case (`use_case` in the [run request](output-format.
 
 | `use_case` | `count` | `min_items`, `max_items` | `max_coefficient` | capacity | `correlation` | preset |
 |---|---|---|---|---|---|---|
-| `cargo_loading` | 10 to 50 | 2,001 to 3,000 | fixed 305 | fixed `capacity_items` 2,000 (the ship) | families fixed `uncorrelated` | 20 instances, 2,001 to 3,000 items |
+| `cargo_loading` | 10 to 100 | 2,001 to 3,000 | fixed 305 | fixed `capacity_items` 2,000 (the ship) | families fixed `uncorrelated` | 10 instances, 2,001 to 3,000 items |
 | `cutting_stock` | 20 to 100 | 6 to 30 | fixed 200 | fixed `capacity_ratio` 0.4 | families fixed `strongly_correlated`; `strong_offset_ratio` 0.05 to 0.25 | 50 instances, 6 to 30 items, offset 0.1 |
 
-A use case that sets the item range sets it for every account type, above the run limit of 200 items; without one, that limit holds. A use case may also list the algorithms its runs may use ([cargo loading](#cargo-loading-algorithms)).
+A use case that sets the item range sets it for every account type, above the run limit of 200 items; without one, that limit holds. The account type also caps `count`: 100 for administrator and premium, 50 for pro, which may only use the computer `c7g.xlarge-spot` (source: `knapsack-server/libs/contracts/src/accounts.ts`). A use case may also list the algorithms its runs may use ([cargo loading](#cargo-loading-algorithms)).
 
 The generator draws weights and values as integers from 1 to `max_coefficient` and sets $C = \lfloor \rho \sum w \rfloor$, or $C = \lfloor s \sum w / n \rfloor$ with `capacity_items` ([instances](instances.md)), so each use case says what one unit stands for:
 

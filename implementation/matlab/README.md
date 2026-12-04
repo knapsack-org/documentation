@@ -9,7 +9,7 @@ The original implementation, written in code that runs unchanged in **GNU Octave
 | GNU Octave | ≥ 7 | needs `jsonencode`; `glpk` is built in. Tested with Octave 11.3 on Windows |
 | MATLAB | ≥ R2021a | `jsonencode` with pretty printing. `ilp` needs the Optimization Toolbox (`intlinprog`) or a `glpk` function on the path, otherwise it is skipped with a warning. **Not yet run in MATLAB** — only Octave runs exist |
 
-No toolbox is needed for `dp`, `bnb`, `qubo`. MATLAB's own `knapsack2qubo` / `qubo.solve` (Quantum Computing support package) are **not** used yet: they do not exist in Octave; `qubo/modules/kb_knapsack2qubo` rebuilds the same model. `qubo_b` will host them later ([below](#qubo-variant-b-and-mathworks-knapsack2qubo)).
+No toolbox is needed for `dp`, `bnb`, `qubo`. MATLAB's own `knapsack2qubo` / `qubo.solve` (Quantum Computing support package) are **not** used yet: they do not exist in Octave; `qubo/modules/kb_knapsack2qubo` rebuilds the same model. `qubo_b` and `qc` carry them as commented lines ([below](#qubo-variant-b-qc-and-the-mathworks-solvers)).
 
 ## Get the code
 
@@ -64,24 +64,23 @@ knapsack-benchmark-matlab/
 │       ├── dp/ · bnb/      the four files only
 │       ├── ilp/modules/    kb_ilp_solver_name.m (used by the loader's availability check)
 │       ├── qubo/modules/   kb_penalty.m, kb_knapsack2qubo.m, kb_encode_slack.m, kb_qubo_tabu_slack.m, kb_qubo_tabu.m, kb_decode.m
-│       ├── qubo_b/modules/ the same six files, prefixed kb_qubo_b_ (.m names are unique across folders)
-│       └── qc/modules/     the same six prefixed kb_qc_, plus kb_qc_qaoa.m (simulated QAOA), kb_qc_greedy.m (copy of greedy)
+│       ├── qubo_b/modules/ kb_qubo_b_knapsack2qubo.m, _encode_slack.m, _solve.m, _stats.m, _decode.m (.m names are unique across folders)
+│       └── qc/modules/     the same five prefixed kb_qc_, plus kb_qc_qaoa.m (simulated QAOA), kb_qc_greedy.m (copy of greedy)
 ├── tests/test_p01.m
 └── output/               run-*/raw.json, instances.json (git-ignored)
 ```
 
 `run_benchmark` adds `src/` and all its subfolders to the path itself (`genpath`).
 
-## QUBO variant B and MathWorks `knapsack2qubo`
+## QUBO variant B, QC and the MathWorks solvers
 
-`qubo_b` is a copy of `qubo` today. In a later iteration its build step uses MathWorks `knapsack2qubo`; the steps are written in `kp_algo_qubo_b_main.m` (header) and marked `TODO(knapsack2qubo)` where code changes:
+Since 2026-12-04 (ADR 0037) `qubo_b` and `qc` run only the slack-optimal tabu search, with the penalty `max(v) + 1` set in `_main`; their `modules/` and `_main` carry no comments. `kb_qubo_b_solve.m` (and `kb_qc_solve.m`) opens with the MathWorks version (*MATLAB Support Package for Quantum Computing*, not in Octave). It sits between `% ## Start : Implementation using the native Matlab "QUBO" and "Knapsack2qubo" modules ##` and `% ## end: ... ##` and holds only `n = numel(v);` plus the commented lines. The own search follows, with its setup and the `restart` / `lanes` subfunctions; its core sits between `% ## qubo2sack custom implementation - Start ##` and `- End##`. The commented versions:
 
-1. needs MATLAB R2025b or later + the free *MATLAB Support Package for Quantum Computing*; GNU Octave has neither, so the server image skips `qubo_b`;
-2. loader: `L.available = @() exist('knapsack2qubo', 'file') == 2;` (Octave then lists it in `skipped_algorithms`), `L.environment` reports the package;
-3. build: `qprob = knapsack2qubo(v, w, C, Penalty=penalty)` → `QuadraticTerm`, `LinearTerm`, `ConstantTerm`; first check the energies equal `kb_qubo_b_knapsack2qubo` on the MathWorks example (10 variables, constant 289, energy −16);
-4. solve: keep the seeded tabu search, or `solve(qprob, Algorithm=tabuSearch(...))` (not seeded: MATLAB then differs from Python and from `qubo`);
-5. decode: keep `kb_qubo_b_decode` (repair, same details) or `quboResult2knapsack`;
-6. delete unused modules, update config, schema, [functional page](../../functional/algorithms/qubo_b.md) and the parity expectation.
+- tabu: `qprob = knapsack2qubo(v, w, C, Penalty=penalty); result = solve(qprob, Algorithm=tabuSearch)`;
+- QAOA (`qc` only, R2024b): `solve(qprob, Algorithm=qaoa(NumLayers=opts.qaoa.layers, NumShots=opts.qaoa.shots))`;
+- greedy (`qc` only): MATLAB has no native greedy knapsack, so the lines call `kb_qc_greedy`.
+
+The custom block and each commented version end with the same call `[x, energy, stats] = kb_qubo_b_stats(best, iterations, opts, v, w, C, Q, c, d, bytes)` (`kb_qc_stats` in `qc`), so the module always returns `[x, energy, stats]`. From the item bits `best` and the iterations of each search, it sets the slack bits optimally (`x`), computes `energy` from `(Q, c, d)`, `total_iter = sum(iterations)`, `restarts = numel(iterations)` and `tenure = tenure_min + round(n / 10)`. The custom block passes its per-restart iterations; tabuSearch passes `TabuIterations`; QAOA passes `funcCount`; the greedy passes `n`. To switch: uncomment one version and comment out the own search after it (otherwise it overwrites `[x, energy, stats]`), and in the loader write `L.available = @() exist('knapsack2qubo', 'file') == 2;` so Octave lists the algorithm in `skipped_algorithms`. The MathWorks solvers are not seeded by the benchmark generator: MATLAB then differs from Python and from `qubo`. `knapsack2qubo(v, w, M, Penalty=P)` (R2025b, 0-1 knapsack only) builds the same model as `kb_qubo_b_knapsack2qubo`, so the energy computed from `(Q, c, d)` is the MathWorks one (check on the MathWorks example: 10 variables, constant 289, energy −16 with `P = 1`).
 
 ## Language-specific choices
 

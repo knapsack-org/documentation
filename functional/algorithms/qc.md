@@ -5,11 +5,11 @@
 | Type | heuristic; `proven_optimal` is always `false` |
 | Time / memory | active path: as [`qubo`](qubo.md); QAOA module: $O(\text{evaluations}\cdot p \cdot N\,2^N)$ time, $O(N\,2^N)$ memory |
 | Requires | integer capacity (slack encoding); QAOA: $N = n + K \le$ `qc.qaoa.max_qubits` |
-| Parameters | block `qc`: `qc.penalty`, `qc.tabu.*` (as [`qubo`](../parameters.md#qubo)), `qc.qaoa.*`, `qc.repeats` — see [parameters](../parameters.md#qc) |
+| Parameters | block `qc`: `qc.tabu.*` (as [`qubo`](../parameters.md#qubo), without `mode`), `qc.qaoa.*`, `qc.repeats`; penalty fixed at $\max_i v_i + 1$ — see [parameters](../parameters.md#qc) |
 
 ## 1. Method
 
-The algorithm meant for quantum-computing experiments. Its **active path is the code of [QUBO variant B](qubo_b.md)** (so, today, of [`qubo`](qubo.md)): build the QUBO, minimise it with the multi-start tabu search, decode and repair. Its modules also hold two other solvers, whose calls are written **commented out** next to the tabu call, so switching is one line (plus the output description of their statistics, which differ):
+The algorithm meant for quantum-computing experiments. Its **active path is the code of [QUBO variant B](qubo_b.md)** (so, today, of [`qubo`](qubo.md)): build the QUBO, minimise it with the multi-start tabu search, decode and repair. Penalty $\max_i v_i + 1$ and the `slack-optimal` search only, as variant B. Its modules also hold two other solvers. In the MATLAB implementation the tabu module marks its own search as the `qubo2sack` custom implementation and is followed by **commented** MathWorks calls: `solve` with `tabuSearch` or `qaoa`, and the greedy through `kb_qc_greedy` (MATLAB has no native greedy knapsack). Each sets the item bits, the iterations and the restarts; the module then returns the same outputs:
 
 | Solver | Input | Output |
 |---|---|---|
@@ -34,17 +34,17 @@ More qubits than `qc.qaoa.max_qubits` is an error (the default 20 needs ≈ 16 M
 
 ## 2. Stopping rule and limits
 
-Active path: as [`qubo`](qubo.md). QAOA: fixed number of evaluations, $p\,G^2 + 4\,p\cdot\text{refine}$.
+Active path: as [`qubo`](qubo.md) (slack-optimal). QAOA module: fixed number of evaluations, $p\,G^2 + 4\,p\cdot\text{refine}$.
 
 ## 3. Randomness
 
-The per-instance seed $\text{seed} + 1000\,k$: the tabu starts (as `qubo`), or the QAOA samples. With the same settings the active path returns **the same packing, energy and move counts as `qubo`**.
+The per-instance seed $\text{seed} + 1000\,k$: the tabu starts (as `qubo`), or the QAOA samples. With `qubo`'s defaults and the same tabu settings the active path returns **the same packing, energy and move counts as `qubo`**.
 
 ## 4. Settings
 
 | Key | Default | Meaning |
 |---|---|---|
-| `qc.penalty`, `qc.tabu.*` | as `qubo` | [`qubo` settings](../parameters.md#qubo) |
+| `qc.tabu.*` | as `qubo` (no `mode`) | [`qubo` settings](../parameters.md#qubo); penalty fixed at $\max_i v_i + 1$ |
 | `qc.qaoa.layers` | `2` | depth $p$ |
 | `qc.qaoa.shots` | `200` | samples of the final state |
 | `qc.qaoa.grid` | `12` | $G$, grid points per angle |
@@ -52,11 +52,11 @@ The per-instance seed $\text{seed} + 1000\,k$: the tabu starts (as `qubo`), or t
 | `qc.qaoa.max_qubits` | `20` | largest $N$ accepted |
 | `qc.repeats` | `1` | deterministic and slow |
 
-The `qaoa` block is only used once the QAOA call is active.
+The `qaoa` block is only used by the QAOA calls (the simulated module, or the commented MathWorks `qaoa(NumLayers=layers, NumShots=shots)`).
 
 ## 5. Reported values
 
-Active path: as [`qubo`](qubo.md#5-reported-values); `algorithm` = `"QC (QUBO + Tabu Search) (<mode>)"`. QAOA statistics (once active): evaluations (`iterations` = `move_evaluations`), the chosen $\gamma$, $\beta$ and $F$.
+Active path: as [`qubo`](qubo.md#5-reported-values); `algorithm` = `"QC (QUBO + Tabu Search)"`. QAOA statistics (once active): evaluations (`iterations` = `move_evaluations`), the chosen $\gamma$, $\beta$ and $F$.
 
 ## 6. Acceptance checks
 

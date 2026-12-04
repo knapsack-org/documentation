@@ -33,7 +33,7 @@ Both projects use the same layout: helpers in `helpers/`, each algorithm in `alg
 | [Tabu, slack-optimal](../functional/algorithms/qubo.md#2-solver--tabu-search-mode-slack-optimal-default) | `qubo.qubo_tabu_slack` | `modules/kb_qubo_tabu_slack` |
 | [Tabu, all-bits](../functional/algorithms/qubo.md#3-solver--tabu-search-mode-all-bits-comparison) | `qubo.qubo_tabu` | `modules/kb_qubo_tabu` |
 | [Decode / repair](../functional/algorithms/qubo.md#4-decoding-and-repair) | `qubo.decode` | `modules/kb_decode` |
-| [`qubo_b`](../functional/algorithms/qubo_b.md) | `algorithms/qubo_b/`: copy of `qubo` (`modules/qubo.py`) | `algorithms/qubo_b/`: copy of `qubo`, modules renamed `kb_qubo_b_*`; [MathWorks transition](matlab/README.md#qubo-variant-b-and-mathworks-knapsack2qubo) |
+| [`qubo_b`](../functional/algorithms/qubo_b.md) | `algorithms/qubo_b/`: copy of `qubo` (`modules/qubo.py`) | `algorithms/qubo_b/`: `qubo` with fixed defaults, modules `kb_qubo_b_*`; [MathWorks solvers](matlab/README.md#qubo-variant-b-qc-and-the-mathworks-solvers) |
 | [`qc`](../functional/algorithms/qc.md) — [QAOA](../functional/algorithms/qc.md#11-qaoa-simulated) | `algorithms/qc/`: QUBO B code; `modules/qubo.py`, `modules/qaoa.py` (`qaoa`, `QaoaTooLarge`), `modules/greedy.py` (`greedy`) | `algorithms/qc/`: QUBO B code; `modules/kb_qc_*` (QUBO), `kb_qc_qaoa`, `kb_qc_greedy` |
 | [`greedy`](../functional/algorithms/greedy.md) | `algorithms/greedy/kp_algo_greedy_main.py` | `kp_algo_greedy_main` |
 | [`sa`](../functional/algorithms/sa.md) | `algorithms/sa/kp_algo_sa_main.py` | `kp_algo_sa_main` |

@@ -95,14 +95,14 @@ $N$ = number of searched bits: $n$ in `slack-optimal` mode, $n + K$ in `all-bits
 
 ### `qubo_b`
 
-QUBO variant B ([qubo_b](algorithms/qubo_b.md)): the keys and defaults of [`qubo`](#qubo) under `qubo_b.*` (`qubo_b.penalty`, `qubo_b.tabu.*`, `qubo_b.repeats`).
+QUBO variant B ([qubo_b](algorithms/qubo_b.md)): the keys and defaults of [`qubo`](#qubo) under `qubo_b.*` without `penalty` and `tabu.mode` (`qubo_b.tabu.restarts`, `max_iter_factor`, `stall_factor`, `tenure_min`, `qubo_b.repeats`). The penalty is always $\max_i v_i + 1$ and the search always `slack-optimal` (ADR 0037).
 
 ### `qc`
 
 | Key | Default | Meaning |
 |---|---|---|
-| `qc.penalty`, `qc.tabu.*` | as [`qubo`](#qubo) | the active QUBO tabu path ([qc](algorithms/qc.md)) |
-| `qc.qaoa.layers` | `2` | QAOA depth $p$ (used once the QAOA call is active) |
+| `qc.tabu.*` | as [`qubo`](#qubo), without `mode` | the active QUBO tabu path ([qc](algorithms/qc.md)); penalty always $\max_i v_i + 1$, search always `slack-optimal` |
+| `qc.qaoa.layers` | `2` | QAOA depth $p$ (used only by the QAOA calls) |
 | `qc.qaoa.shots` | `200` | samples of the final state |
 | `qc.qaoa.grid` | `12` | grid points per angle |
 | `qc.qaoa.refine` | `4` | coordinate-search rounds |

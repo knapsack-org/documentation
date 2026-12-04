@@ -104,13 +104,13 @@ Module `instances.instances` (generator) and `instances.config_instances` (setti
 
 ## `qubo_b` — [spec](../../functional/algorithms/qubo_b.md)
 
-`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark=None)`: same as `kp_algo_qubo_main`; `algorithms/qubo_b/modules/qubo.py` is a copy of the `qubo` module. The MathWorks switch is MATLAB only.
+`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark=None)`: as `kp_algo_qubo_main` with penalty `max(v) + 1` and the slack-optimal search only; `algorithms/qubo_b/modules/qubo.py` holds `knapsack2qubo`, `encode_slack`, `energy`, `qubo_tabu_slack` (own search between the `qubo2sack custom implementation` lines), `stats(iterations, restarts, tenure, n, working_memory_bytes) -> TabuStats` and `decode`; no `qubo_tabu`, no `penalty_value`. The MathWorks solvers are MATLAB only.
 
 ## `qc` — [spec](../../functional/algorithms/qc.md)
 
 | Function | Notes |
 |---|---|
-| `kp_algo_qc_main(v, w, C, acfg, seed, mark=None) -> (items, info)` | QUBO B code (active); commented calls to `qubo_tabu_slack`, `qaoa`, `greedy` |
+| `kp_algo_qc_main(v, w, C, acfg, seed, mark=None) -> (items, info)` | QUBO B code; `modules/qubo.py` as in `qubo_b` |
 | `modules.qaoa.qaoa(Q, c, d, opts) -> (x, energy, QaoaStats)` | [QAOA](../../functional/algorithms/qc.md#11-qaoa-simulated); `opts`: `layers`, `shots`, `grid`, `refine`, `max_qubits`, `seed`; raises `QaoaTooLarge` |
 | `modules.greedy.greedy(v, w, C) -> (items, info)` | copy of `kp_algo_greedy_main` |
 

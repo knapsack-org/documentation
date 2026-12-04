@@ -76,7 +76,7 @@ The QUBO functions are in `src/algorithms/qubo/modules/`. Penalty rule (`kb_pena
 
 ## QUBO variant B — [spec](../../functional/algorithms/qubo_b.md)
 
-`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark)`: as `kp_algo_qubo_main` with penalty `max(v) + 1` and the slack-optimal search only; modules `kb_qubo_b_{knapsack2qubo,encode_slack,tabu_slack,stats,decode}` in `src/algorithms/qubo_b/modules/`. `stats = kb_qubo_b_stats(iterations, restarts, tenure, n, working_memory_bytes)` builds the search stats (`move_evaluations = iterations * n`).
+`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark)`: as `kp_algo_qubo_main` with penalty `max(v) + 1` and the slack-optimal search only; modules `kb_qubo_b_{knapsack2qubo,encode_slack,tabu_slack,stats,decode}` in `src/algorithms/qubo_b/modules/`. `[x, energy, stats] = kb_qubo_b_stats(best, iterations, opts, v, w, C, Q, c, d, working_memory_bytes)` builds the result of a search from its item bits and per-search iterations: `x` with the slack bits set optimally, `energy`, and `stats` (`iterations = sum(iterations)`, `restarts = numel(iterations)`, `tenure`, `move_evaluations = iterations * n`).
 
 ## QC — [spec](../../functional/algorithms/qc.md)
 

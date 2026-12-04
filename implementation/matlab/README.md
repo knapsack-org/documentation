@@ -64,7 +64,7 @@ knapsack-benchmark-matlab/
 │       ├── dp/ · bnb/      the four files only
 │       ├── ilp/modules/    kb_ilp_solver_name.m (used by the loader's availability check)
 │       ├── qubo/modules/   kb_penalty.m, kb_knapsack2qubo.m, kb_encode_slack.m, kb_qubo_tabu_slack.m, kb_qubo_tabu.m, kb_decode.m
-│       ├── qubo_b/modules/ kb_qubo_b_knapsack2qubo.m, _encode_slack.m, _tabu_slack.m, _stats.m, _decode.m (.m names are unique across folders)
+│       ├── qubo_b/modules/ kb_qubo_b_knapsack2qubo.m, _encode_slack.m, _solve.m, _stats.m, _decode.m (.m names are unique across folders)
 │       └── qc/modules/     the same five prefixed kb_qc_, plus kb_qc_qaoa.m (simulated QAOA), kb_qc_greedy.m (copy of greedy)
 ├── tests/test_p01.m
 └── output/               run-*/raw.json, instances.json (git-ignored)
@@ -74,7 +74,7 @@ knapsack-benchmark-matlab/
 
 ## QUBO variant B, QC and the MathWorks solvers
 
-Since 2026-12-04 (ADR 0037) `qubo_b` and `qc` run only the slack-optimal tabu search, with the penalty `max(v) + 1` set in `_main`; their `modules/` and `_main` carry no comments. `kb_qubo_b_tabu_slack.m` (and `kb_qc_tabu_slack.m`) opens with the MathWorks version (*MATLAB Support Package for Quantum Computing*, not in Octave). It sits between `% ## Start : Implementation using the native Matlab "QUBO" and "Knapsack2qubo" modules ##` and `% ## end: ... ##` and holds only `n = numel(v);` plus the commented lines. The own search follows, with its setup and the `restart` / `lanes` subfunctions; its core sits between `% ## qubo2sack custom implementation - Start ##` and `- End##`. The commented versions:
+Since 2026-12-04 (ADR 0037) `qubo_b` and `qc` run only the slack-optimal tabu search, with the penalty `max(v) + 1` set in `_main`; their `modules/` and `_main` carry no comments. `kb_qubo_b_solve.m` (and `kb_qc_solve.m`) opens with the MathWorks version (*MATLAB Support Package for Quantum Computing*, not in Octave). It sits between `% ## Start : Implementation using the native Matlab "QUBO" and "Knapsack2qubo" modules ##` and `% ## end: ... ##` and holds only `n = numel(v);` plus the commented lines. The own search follows, with its setup and the `restart` / `lanes` subfunctions; its core sits between `% ## qubo2sack custom implementation - Start ##` and `- End##`. The commented versions:
 
 - tabu: `qprob = knapsack2qubo(v, w, C, Penalty=penalty); result = solve(qprob, Algorithm=tabuSearch)`;
 - QAOA (`qc` only, R2024b): `solve(qprob, Algorithm=qaoa(NumLayers=opts.qaoa.layers, NumShots=opts.qaoa.shots))`;

@@ -104,7 +104,7 @@ Module `instances.instances` (generator) and `instances.config_instances` (setti
 
 ## `qubo_b` — [spec](../../functional/algorithms/qubo_b.md)
 
-`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark=None)`: as `kp_algo_qubo_main` with penalty `max(v) + 1` and the slack-optimal search only; `algorithms/qubo_b/modules/qubo.py` holds `knapsack2qubo`, `encode_slack`, `energy`, `qubo_tabu_slack` (own search between the `qubo2sack custom implementation` lines), `stats(iterations, restarts, tenure, n, working_memory_bytes) -> TabuStats` and `decode`; no `qubo_tabu`, no `penalty_value`. The MathWorks solvers are MATLAB only.
+`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark=None)`: as `kp_algo_qubo_main` with penalty `max(v) + 1` and the slack-optimal search only; `algorithms/qubo_b/modules/qubo.py` holds `knapsack2qubo`, `encode_slack`, `energy`, `solve(v, w, C, penalty, Q, c, d, opts) -> (x, energy, TabuStats)` (own search between the `qubo2sack custom implementation` lines), `stats(best, iterations, opts, v, w, C, Q, c, d, working_memory_bytes) -> (x, energy, TabuStats)` (as MATLAB `kb_qubo_b_stats`: slack bits set optimally, energy, `iterations = sum(iterations)`, `restarts = len(iterations)`, `tenure`; called at the end of the custom block) and `decode`; no `qubo_tabu`, no `penalty_value`. The MathWorks solvers are MATLAB only.
 
 ## `qc` — [spec](../../functional/algorithms/qc.md)
 

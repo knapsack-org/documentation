@@ -13,7 +13,7 @@
 ## QUBO and tabu search
 - A. Lucas — *Ising formulations of many NP problems*, Frontiers in Physics 2 (2014).
 - F. Glover — *Tabu search — Part I / Part II*, ORSA Journal on Computing 1–2 (1989, 1990).
-- MathWorks — [`knapsack2qubo`](https://www.mathworks.com/help/matlab/ref/knapsack2qubo.html), [What is a QUBO problem?](https://www.mathworks.com/help/matlab/math/what-is-a-qubo.html).
+- MathWorks — [`knapsack2qubo`](https://www.mathworks.com/help/matlab/ref/knapsack2qubo.html), [What is a QUBO problem?](https://www.mathworks.com/help/matlab/math/what-is-a-qubo_octave.html).
 
 ## Solvers
 - SciPy — [`scipy.optimize.milp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html) (HiGHS).

@@ -1,13 +1,13 @@
-# `qubo` — QUBO variant A: QUBO model + tabu search (heuristic)
+# `qubo_octave` — QUBO Octave: QUBO model + tabu search (heuristic)
 
-Variant A of the QUBO approach (label `QUBO A + Tabu Search (<mode>)`, short label `QUBO A`). [Variant B](qubo_b.md) and [QC](qc.md) run the same method with its defaults fixed (penalty `auto`, `slack-optimal`).
+The base QUBO algorithm, formerly `qubo` (variant A) (label `QUBO Octave + Tabu Search (<mode>)`, short label `QUBO Octave`). [QUBO MATLAB](qubo_matlab.md) and [QUBO A10](qubo_a10.md) run the same method with its defaults fixed (penalty `auto`, `slack-optimal`).
 
 | | |
 |---|---|
 | Type | heuristic; `proven_optimal` is always `false` |
 | Pipeline | **build** the QUBO → **solve** it with a multi-start tabu search → **decode** (and repair) the packing |
 | Variables | $n + K$ binary variables ($n$ items, $K$ slack bits) |
-| Parameters | `qubo.penalty`, `qubo.tabu.*`, `qubo.repeats` — see [parameters](../parameters.md#qubo) |
+| Parameters | `qubo_octave.penalty`, `qubo_octave.tabu.*`, `qubo_octave.repeats` — see [parameters](../parameters.md#qubo_octave) |
 
 A QUBO (*Quadratic Unconstrained Binary Optimisation*) problem is $\min_{x \in \{0,1\}^N} x^\top Q x + c^\top x + d$. Constraints are not allowed, so the capacity constraint becomes a penalty.
 

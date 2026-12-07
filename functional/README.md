@@ -9,9 +9,11 @@ Language-independent description of the benchmark. Both implementations must pro
 | [algorithms/dp.md](algorithms/dp.md) | Dynamic programming — exact, reference optimum |
 | [algorithms/bnb.md](algorithms/bnb.md) | Depth-first branch and bound with the Dantzig bound — exact |
 | [algorithms/ilp.md](algorithms/ilp.md) | Integer linear program handed to a MILP solver — exact |
-| [algorithms/qubo.md](algorithms/qubo.md) | QUBO variant A: penalty model + multi-start tabu search — heuristic |
-| [algorithms/qubo_b.md](algorithms/qubo_b.md) | QUBO variant B: same as A today; later the MathWorks model in MATLAB — heuristic |
-| [algorithms/qc.md](algorithms/qc.md) | QC: QUBO B path, with simulated QAOA and greedy modules — heuristic |
+| [algorithms/qubo_octave.md](algorithms/qubo_octave.md) | QUBO Octave: penalty model + multi-start tabu search — heuristic |
+| [algorithms/qubo_matlab.md](algorithms/qubo_matlab.md) | QUBO MATLAB: same as QUBO Octave today; later the MathWorks model in MATLAB — heuristic |
+| [algorithms/qubo_a10.md](algorithms/qubo_a10.md) | QUBO A10: QUBO MATLAB path, with simulated QAOA and greedy modules — heuristic |
+| [algorithms/qaoa.md](algorithms/qaoa.md) | QAOA: QUBO + simulated QAOA (small instances only) — heuristic |
+| [algorithms/qaoa_a10.md](algorithms/qaoa_a10.md) | QAOA A10: `qaoa` with its own QUBO module and a commented greedy call — heuristic |
 | [algorithms/greedy.md](algorithms/greedy.md) | Ratio greedy + best single item — heuristic, ½-approximation |
 | [algorithms/sa.md](algorithms/sa.md) | Simulated annealing on the item bits — heuristic |
 | [algorithms/ga.md](algorithms/ga.md) | Genetic algorithm with greedy repair — heuristic |
@@ -33,9 +35,10 @@ Find the algorithms (one folder each, alphabetical; those that cannot run in thi
 | `dp` | Dynamic programming table | yes, always proven | $O(nC)$ | $O(nC)$ | table cells |
 | `bnb` | Depth-first B&B, Dantzig bound | yes, unless node limit hit | $O(2^n)$ worst case | $O(n)$ | nodes |
 | `ilp` | MILP solver | yes, by solver status | solver-dependent | solver-dependent | solver B&B nodes |
-| `qubo` | QUBO variant A + tabu search | no | $O(\text{restarts}\cdot\text{iterations}\cdot n)$ | $O((n+K)^2)$ | move evaluations |
-| `qubo_b` | QUBO variant B + tabu search | no | as `qubo` | as `qubo` | move evaluations |
-| `qc` | QUBO + tabu search (QAOA, greedy modules) | no | as `qubo` | as `qubo` | move evaluations |
+| `qubo_octave` | QUBO Octave + tabu search | no | $O(\text{restarts}\cdot\text{iterations}\cdot n)$ | $O((n+K)^2)$ | move evaluations |
+| `qubo_matlab` | QUBO MATLAB + tabu search | no | as `qubo_octave` | as `qubo_octave` | move evaluations |
+| `qubo_a10` | QUBO + tabu search (QAOA, greedy modules) | no | as `qubo_octave` | as `qubo_octave` | move evaluations |
+| `qaoa`, `qaoa_a10` | QUBO + simulated QAOA | no | $O(\text{evaluations}\cdot p\cdot N\,2^N)$ | $O(N\,2^N)$ | energy evaluations |
 | `greedy` | ratio greedy + best single item | no (½-approximation) | $O(n \log n)$ | $O(n)$ | items scanned |
 | `sa` | simulated annealing on item bits | no | $O(\text{restarts}\cdot\text{steps})$ | $O(n)$ | move evaluations |
 | `ga` | genetic algorithm, greedy repair | no | $O(\text{generations}\cdot\text{pop}\cdot n)$ | $O(\text{pop}\cdot n)$ | fitness evaluations |

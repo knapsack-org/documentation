@@ -8,11 +8,11 @@
 | Time / memory | $O(\text{restarts} \cdot \text{steps} \cdot (1 + \text{acceptance} \cdot N))$ / $O(N^2)$ |
 | Parameters | block `ising`: `penalty`, `restarts`, `steps_factor`, `t0_factor`, `t_end_factor`, `repeats` — see [parameters](../parameters.md#ising) |
 
-The same optimisation problem as [`qubo`](qubo.md), written in spin variables and solved with the annealer used by Ising machines. Compared with [`sa`](sa.md) (items only, slack minimised out) it isolates the effect of the **formulation**: here the slack bits are ordinary spins.
+The same optimisation problem as [`qubo_octave`](qubo_octave.md), written in spin variables and solved with the annealer used by Ising machines. Compared with [`sa`](sa.md) (items only, slack minimised out) it isolates the effect of the **formulation**: here the slack bits are ordinary spins.
 
 ## 1. Model
 
-Take the QUBO of [`qubo` §1](qubo.md#1-model) with the same $P$ and the same slack encoding: $z = [x;\,y]$, $f(z) = z^\top Q z + c^\top z + d$, with $Q = P(aa^\top - \operatorname{diag}(a \circ a))$, $c = [-v;\,0] + P(a \circ a - 2Ca)$, $d = PC^2$, $a = [w;\,b]$.
+Take the QUBO of [`qubo_octave` §1](qubo_octave.md#1-model) with the same $P$ and the same slack encoding: $z = [x;\,y]$, $f(z) = z^\top Q z + c^\top z + d$, with $Q = P(aa^\top - \operatorname{diag}(a \circ a))$, $c = [-v;\,0] + P(a \circ a - 2Ca)$, $d = PC^2$, $a = [w;\,b]$.
 
 Substitute $z_i = (1 + \sigma_i)/2$ with $\sigma_i \in \{-1, +1\}$:
 
@@ -40,7 +40,7 @@ Each of `restarts` runs: start from $\sigma_i = +1$ if $u_i < 0.5$ else $-1$; do
 
 ## 3. Decoding and repair
 
-Item $i$ is taken when $\sigma_i = +1$ (slack spins are ignored). If the packing is overweight, items are removed one at a time, lowest $v_i / w_i$ first (lowest index on ties), until $W \le C$. Raw and final packings are both reported, as for [`qubo`](qubo.md#4-decoding-and-repair).
+Item $i$ is taken when $\sigma_i = +1$ (slack spins are ignored). If the packing is overweight, items are removed one at a time, lowest $v_i / w_i$ first (lowest index on ties), until $W \le C$. Raw and final packings are both reported, as for [`qubo_octave`](qubo_octave.md#4-decoding-and-repair).
 
 ## 4. Randomness
 
@@ -68,7 +68,7 @@ One [portable LCG](../instances.md#portable-random-generator) stream seeded with
 
 ## 7. Known weakness
 
-Single spin flips cannot move a slack value and the items together, so the search must pass through states with a large penalty: it needs a very hot start (`t0_factor` 100 × $P \max w$) and many steps, and is still the least accurate heuristic of the set (mean gap ≈ 6 % against under 1 % for `sa`). It is a property of the formulation, not a defect ([`qubo`'s `all-bits` mode](qubo.md#3-solver--tabu-search-mode-all-bits-comparison) has the same limit).
+Single spin flips cannot move a slack value and the items together, so the search must pass through states with a large penalty: it needs a very hot start (`t0_factor` 100 × $P \max w$) and many steps, and is still the least accurate heuristic of the set (mean gap ≈ 6 % against under 1 % for `sa`). It is a property of the formulation, not a defect ([`qubo_octave`'s `all-bits` mode](qubo_octave.md#3-solver--tabu-search-mode-all-bits-comparison) has the same limit).
 
 ## 8. Acceptance checks
 

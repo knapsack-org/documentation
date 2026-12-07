@@ -26,7 +26,7 @@ Called by `run_benchmark`; each is its own file, so it can be called and tested 
 
 ## Algorithm folders (`src/algorithms/<id>/`)
 
-Contract and skeletons: [adding an algorithm](../adding-an-algorithm.md). For every `<id>` (`bnb`, `dp`, `ilp`, `qubo`, …):
+Contract and skeletons: [adding an algorithm](../adding-an-algorithm.md). For every `<id>` (`bnb`, `dp`, `ilp`, `qubo_octave`, …):
 
 | Function | Description |
 |---|---|
@@ -59,33 +59,33 @@ In `src/instances/`:
 | `[items, info] = kp_algo_ilp_main(v, w, C)` | `info.value`, `info.solver` (`'intlinprog'`/`'glpk'`), `info.status`, `info.proven_optimal`, `info.nodes` (`NaN` with glpk), `info.working_memory_bytes`. Error `kp_algo_ilp_main:noSolver` | [ilp](../../functional/algorithms/ilp.md) |
 | `name = kb_ilp_solver_name()` (`ilp/modules/`) | `'intlinprog'` (MATLAB), `'glpk'`, or `''` if none | |
 
-## QUBO — [spec](../../functional/algorithms/qubo.md)
+## QUBO — [spec](../../functional/algorithms/qubo_octave.md)
 
 | Function | Description |
 |---|---|
-| `[items, info] = kp_algo_qubo_main(v, w, C, acfg, seed, mark)` | penalty → model → tabu search → decode; calls `mark('build')`, `mark('solve')`, `mark('decode')`; `info`: `penalty`, `variables`, `slack_bits`, `model_memory_bytes`, `energy`, `mode`, `iterations`, `move_evaluations`, `working_memory_bytes`, `sol` |
-| `[Q, c, d, K] = kb_knapsack2qubo(v, w, M, penalty)` | [model](../../functional/algorithms/qubo.md#13-matrix-form); `penalty` default 1; column vectors, dense `Q` |
+| `[items, info] = kp_algo_qubo_octave_main(v, w, C, acfg, seed, mark)` | penalty → model → tabu search → decode; calls `mark('build')`, `mark('solve')`, `mark('decode')`; `info`: `penalty`, `variables`, `slack_bits`, `model_memory_bytes`, `energy`, `mode`, `iterations`, `move_evaluations`, `working_memory_bytes`, `sol` |
+| `[Q, c, d, K] = kb_knapsack2qubo(v, w, M, penalty)` | [model](../../functional/algorithms/qubo_octave.md#13-matrix-form); `penalty` default 1; column vectors, dense `Q` |
 | `bits = kb_encode_slack(s, M)` | $K \times 1$ slack bits |
-| `[x, energy, stats] = kb_qubo_tabu_slack(v, w, C, penalty, Q, c, d, opts)` | slack-optimal search; `x` = full $(n+K) \times 1$ vector |
-| `[best_x, best_f, stats] = kb_qubo_tabu(Q, c, d, opts)` | all-bits search |
+| `[x, energy, stats] = kb_qubo_octave_tabu_slack(v, w, C, penalty, Q, c, d, opts)` | slack-optimal search; `x` = full $(n+K) \times 1$ vector |
+| `[best_x, best_f, stats] = kb_qubo_octave_tabu(Q, c, d, opts)` | all-bits search |
 | `sol = kb_decode(x, v, w, C)` | fields `items`, `value`, `weight`, `feasible`, `repaired` (raw) and `final_items`, `final_value`, `final_weight` |
 
 `opts` = the `tabu` parameter group plus `seed` (set by the runner to `seed + 1000*k`). `stats`: `iterations`, `restarts`, `tenure`, `move_evaluations`, `working_memory_bytes`.
 
-The QUBO functions are in `src/algorithms/qubo/modules/`. Penalty rule (`kb_penalty(values, rule)`, same folder): a char `rule` → `max(values) + 1`, else `rule`.
+The QUBO functions are in `src/algorithms/qubo_octave/modules/`. Penalty rule (`kb_penalty(values, rule)`, same folder): a char `rule` → `max(values) + 1`, else `rule`.
 
-## QUBO variant B — [spec](../../functional/algorithms/qubo_b.md)
+## QUBO MATLAB — [spec](../../functional/algorithms/qubo_matlab.md)
 
-`kp_algo_qubo_b_main(v, w, C, acfg, seed, mark)`: as `kp_algo_qubo_main` with penalty `max(v) + 1` and the slack-optimal search only; modules `kb_qubo_b_{knapsack2qubo,encode_slack,solve,stats,decode}` in `src/algorithms/qubo_b/modules/`. `[x, energy, stats] = kb_qubo_b_stats(best, iterations, opts, v, w, C, Q, c, d, working_memory_bytes)` builds the result of a search from its item bits and per-search iterations: `x` with the slack bits set optimally, `energy`, and `stats` (`iterations = sum(iterations)`, `restarts = numel(iterations)`, `tenure`, `move_evaluations = iterations * n`).
+`kp_algo_qubo_matlab_main(v, w, C, acfg, seed, mark)`: as `kp_algo_qubo_octave_main` with penalty `max(v) + 1` and the slack-optimal search only; modules `kb_qubo_matlab_{knapsack2qubo,encode_slack,solve,stats,decode}` in `src/algorithms/qubo_matlab/modules/`. `[x, energy, stats] = kb_qubo_matlab_stats(best, iterations, opts, v, w, C, Q, c, d, working_memory_bytes)` builds the result of a search from its item bits and per-search iterations: `x` with the slack bits set optimally, `energy`, and `stats` (`iterations = sum(iterations)`, `restarts = numel(iterations)`, `tenure`, `move_evaluations = iterations * n`).
 
-## QC — [spec](../../functional/algorithms/qc.md)
+## QUBO A10 — [spec](../../functional/algorithms/qubo_a10.md)
 
 | Function | Notes |
 |---|---|
-| `[items, info] = kp_algo_qc_main(v, w, C, acfg, seed, mark)` | QUBO B code; passes `acfg.qaoa` to `kb_qc_solve` (in `opts.qaoa`) for its commented MathWorks QAOA lines |
-| `[x, energy, stats] = kb_qc_qaoa(Q, c, d, opts)` | [QAOA](../../functional/algorithms/qc.md#11-qaoa-simulated); `opts`: `layers`, `shots`, `grid`, `refine`, `max_qubits`, `seed`; `stats`: `iterations`, `move_evaluations`, `working_memory_bytes`, `gamma`, `beta`, `expected_energy`; error `kb_qc_qaoa:tooLarge` |
-| `[items, info] = kb_qc_greedy(v, w, C)` | copy of `kp_algo_greedy_main` |
-| `kb_qc_{knapsack2qubo,encode_slack,solve,stats,decode}` | copies of the `qubo_b` modules |
+| `[items, info] = kp_algo_qubo_a10_main(v, w, C, acfg, seed, mark)` | QUBO MATLAB code; passes `acfg.qaoa` to `kb_qubo_a10_solve` (in `opts.qaoa`) for its commented MathWorks QAOA lines |
+| `[x, energy, stats] = kb_qubo_a10_qaoa(Q, c, d, opts)` | [QAOA](../../functional/algorithms/qubo_a10.md#11-qaoa-simulated); `opts`: `layers`, `shots`, `grid`, `refine`, `max_qubits`, `seed`; `stats`: `iterations`, `move_evaluations`, `working_memory_bytes`, `gamma`, `beta`, `expected_energy`; error `kb_qubo_a10_qaoa:tooLarge` |
+| `[items, info] = kb_qubo_a10_greedy(v, w, C)` | copy of `kp_algo_greedy_main` |
+| `kb_qubo_a10_{knapsack2qubo,encode_slack,solve,stats,decode}` | copies of the `qubo_matlab` modules |
 
 ## Infrastructure
 

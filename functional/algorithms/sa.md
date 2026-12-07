@@ -9,7 +9,7 @@
 
 ## 1. Method
 
-State $x \in \{0,1\}^n$ with weight $W(x)$ and value $V(x)$; energy (the same penalty form as [`qubo`](qubo.md) with the slack minimised out)
+State $x \in \{0,1\}^n$ with weight $W(x)$ and value $V(x)$; energy (the same penalty form as [`qubo_octave`](qubo_octave.md) with the slack minimised out)
 
 $$
 E(x) = -V(x) + P\,\max\big(0,\ W(x) - C\big)^2,

@@ -8,7 +8,7 @@ Without a [run request](output-format.md#run-request) the benchmark runs every a
 
 | Key | Default | Meaning | Used in |
 |---|---|---|---|
-| `seed` | `2026` | master seed: instances, and the per-instance streams of the randomised algorithms | [instances](instances.md), [qubo](algorithms/qubo.md#2-solver--tabu-search-mode-slack-optimal-default) |
+| `seed` | `2026` | master seed: instances, and the per-instance streams of the randomised algorithms | [instances](instances.md), [qubo_octave](algorithms/qubo_octave.md#2-solver--tabu-search-mode-slack-optimal-default) |
 | `instances.count` | `100` | number of generated instances $N$ | [instances](instances.md) |
 | `instances.min_items` | `10` | size of the first instance | [instances](instances.md) |
 | `instances.max_items` | `48` | size of the last instance | [instances](instances.md) |
@@ -39,7 +39,7 @@ The generator draws weights and values as integers from 1 to `max_coefficient` a
 
 #### Cargo loading algorithms
 
-Since 2026-12-03 (ADR 0035, 80 to 100 items) cargo runs offer every algorithm. From 2026-11-29 to then, with 2,001 to 3,000 items, a weight limit of 30.5 t and a ship of 2,000 containers (ADR 0032), they offered only `dp`, `bnb`, `greedy`, `ilp` and `ga`: on one 3,000-item instance `sa` took 262 s in Octave, and `ising`, `qubo`, `qubo_b`, `qc` and `fptas` over 400 s or failed.
+Since 2026-12-03 (ADR 0035, 80 to 100 items) cargo runs offer every algorithm. From 2026-11-29 to then, with 2,001 to 3,000 items, a weight limit of 30.5 t and a ship of 2,000 containers (ADR 0032), they offered only `dp`, `bnb`, `greedy`, `ilp` and `ga`: on one 3,000-item instance `sa` took 262 s in Octave, and `ising`, `qubo_octave`, `qubo_matlab`, `qubo_a10` and `fptas` over 400 s or failed.
 
 Runs requested under earlier cargo loading rules (three ships by `max_items`, 1 item = 125 containers, until 2026-11-28; 2,001 to 3,000 containers, until 2026-12-03) still read: stored requests are not checked against the rules again.
 
@@ -79,35 +79,46 @@ Each algorithm has its own settings block, keyed by its id, defined in the algor
 | `ilp.time_limit_s` | `60` | seconds one solve may take (0 < t ≤ 300); when reached the solve stops, not proven optimal ([ilp](algorithms/ilp.md)) |
 | `ilp.repeats` | `3` | |
 
-### `qubo`
+### `qubo_octave`
 
 | Key | Default | Meaning |
 |---|---|---|
-| `qubo.penalty` | `"auto"` | $P$: `"auto"` → $\max v_i + 1$, or a number ([qubo §1.4](algorithms/qubo.md#14-penalty)) |
-| `qubo.tabu.mode` | `"slack-optimal"` | `"slack-optimal"` (flip item bits, slack set optimally) or `"all-bits"` (flip any of the $n+K$ bits) |
-| `qubo.tabu.restarts` | `20` | independent random starts |
-| `qubo.tabu.max_iter_factor` | `100` | iterations per restart $= \text{factor} \times N$ |
-| `qubo.tabu.stall_factor` | `20` | a restart ends after more than $\text{factor} \times N$ iterations without improving its own best |
-| `qubo.tabu.tenure_min` | `10` | tabu tenure $T = \text{tenure\_min} + \operatorname{round}(N/10)$ |
-| `qubo.repeats` | `1` | deterministic and slow |
+| `qubo_octave.penalty` | `"auto"` | $P$: `"auto"` → $\max v_i + 1$, or a number ([qubo_octave §1.4](algorithms/qubo_octave.md#14-penalty)) |
+| `qubo_octave.tabu.mode` | `"slack-optimal"` | `"slack-optimal"` (flip item bits, slack set optimally) or `"all-bits"` (flip any of the $n+K$ bits) |
+| `qubo_octave.tabu.restarts` | `20` | independent random starts |
+| `qubo_octave.tabu.max_iter_factor` | `100` | iterations per restart $= \text{factor} \times N$ |
+| `qubo_octave.tabu.stall_factor` | `20` | a restart ends after more than $\text{factor} \times N$ iterations without improving its own best |
+| `qubo_octave.tabu.tenure_min` | `10` | tabu tenure $T = \text{tenure\_min} + \operatorname{round}(N/10)$ |
+| `qubo_octave.repeats` | `1` | deterministic and slow |
 
-$N$ = number of searched bits: $n$ in `slack-optimal` mode, $n + K$ in `all-bits` mode. `qubo` is QUBO **variant A**.
+$N$ = number of searched bits: $n$ in `slack-optimal` mode, $n + K$ in `all-bits` mode.
 
-### `qubo_b`
+### `qubo_matlab`
 
-QUBO variant B ([qubo_b](algorithms/qubo_b.md)): the keys and defaults of [`qubo`](#qubo) under `qubo_b.*` without `penalty` and `tabu.mode` (`qubo_b.tabu.restarts`, `max_iter_factor`, `stall_factor`, `tenure_min`, `qubo_b.repeats`). The penalty is always $\max_i v_i + 1$ and the search always `slack-optimal` (ADR 0037).
+QUBO MATLAB ([qubo_matlab](algorithms/qubo_matlab.md)): the keys and defaults of [`qubo_octave`](#qubo_octave) under `qubo_matlab.*` without `penalty` and `tabu.mode` (`qubo_matlab.tabu.restarts`, `max_iter_factor`, `stall_factor`, `tenure_min`, `qubo_matlab.repeats`). The penalty is always $\max_i v_i + 1$ and the search always `slack-optimal` (ADR 0037).
 
-### `qc`
+### `qubo_a10`
 
 | Key | Default | Meaning |
 |---|---|---|
-| `qc.tabu.*` | as [`qubo`](#qubo), without `mode` | the active QUBO tabu path ([qc](algorithms/qc.md)); penalty always $\max_i v_i + 1$, search always `slack-optimal` |
-| `qc.qaoa.layers` | `2` | QAOA depth $p$ (used only by the QAOA calls) |
-| `qc.qaoa.shots` | `200` | samples of the final state |
-| `qc.qaoa.grid` | `12` | grid points per angle |
-| `qc.qaoa.refine` | `4` | coordinate-search rounds |
-| `qc.qaoa.max_qubits` | `20` | largest $N = n + K$ accepted |
-| `qc.repeats` | `1` | deterministic and slow |
+| `qubo_a10.tabu.*` | as [`qubo_octave`](#qubo_octave), without `mode` | the active QUBO tabu path ([qubo_a10](algorithms/qubo_a10.md)); penalty always $\max_i v_i + 1$, search always `slack-optimal` |
+| `qubo_a10.qaoa.layers` | `2` | QAOA depth $p$ (used only by the QAOA calls) |
+| `qubo_a10.qaoa.shots` | `200` | samples of the final state |
+| `qubo_a10.qaoa.grid` | `12` | grid points per angle |
+| `qubo_a10.qaoa.refine` | `4` | coordinate-search rounds |
+| `qubo_a10.qaoa.max_qubits` | `20` | largest $N = n + K$ accepted |
+| `qubo_a10.repeats` | `1` | deterministic and slow |
+
+### `qaoa`
+
+| Key | Default | Meaning |
+|---|---|---|
+| `qaoa.qaoa.layers`, `shots`, `grid`, `refine`, `max_qubits` | as [`qubo_a10`](#qubo_a10) | the simulated QAOA ([qaoa](algorithms/qaoa.md)); more qubits than `max_qubits` stops the run |
+| `qaoa.repeats` | `1` | deterministic and slow |
+
+### `qaoa_a10`
+
+The keys and defaults of [`qaoa`](#qaoa) under `qaoa_a10.*` ([qaoa_a10](algorithms/qaoa_a10.md)).
 
 ### `greedy`
 
@@ -168,7 +179,7 @@ QUBO variant B ([qubo_b](algorithms/qubo_b.md)): the keys and defaults of [`qubo
 | Version 1 | Version 2 |
 |---|---|
 | `bnb_max_nodes` | `bnb.max_nodes` |
-| `penalty`, `tabu.*` | `qubo.penalty`, `qubo.tabu.*` |
+| `penalty`, `tabu.*` | `qubo_octave.penalty`, `qubo_octave.tabu.*` |
 | `timing.repeats_<id>` | `<id>.repeats` |
 | `num_instances`, `min_items`, `max_items`, `max_coefficient`, `capacity_ratio` | `instances.count`, `instances.min_items`, `instances.max_items`, `instances.max_coefficient`, `instances.capacity_ratio` |
 

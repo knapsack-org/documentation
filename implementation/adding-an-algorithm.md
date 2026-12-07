@@ -268,4 +268,4 @@ def entry(acfg, env):
 | exact, no settings but `repeats`, reference | `dp` |
 | exact with a limit | `bnb` (`max_nodes`) |
 | external solver, `available()` and `environment()`, solver name in the label | `ilp` |
-| randomised, nested settings, uses `seed`, timed phases with `mark`, `modules/` | `qubo` |
+| randomised, nested settings, uses `seed`, timed phases with `mark`, `modules/` | `qubo_octave` |

@@ -26,7 +26,7 @@ The problem is NP-hard, but pseudo-polynomial: [`dp`](algorithms/dp.md) solves i
 | $V(x) = \sum v_i x_i$, $W(x) = \sum w_i x_i$ | value and weight of a packing |
 | $V^*$ | optimum value (from [`dp`](algorithms/dp.md)) |
 | $R$ | `instances.max_coefficient`, upper bound of generated weights |
-| $K$ | number of QUBO slack bits ([`qubo`](algorithms/qubo.md)) |
+| $K$ | number of QUBO slack bits ([`qubo_octave`](algorithms/qubo_octave.md)) |
 | $P$ | QUBO penalty weight |
 
 A packing is **feasible** when $W(x) \le C$.

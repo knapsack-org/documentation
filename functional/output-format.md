@@ -121,7 +121,7 @@ The inputs of the [instance generator](instances.md#generation-procedure), so th
 | `dp` | `table_cells` | [dp](algorithms/dp.md#reported-values) |
 | `bnb` | `nodes`, `node_limit`, `node_limit_reached` | [bnb](algorithms/bnb.md#5-output) |
 | `ilp` | `solver`, `status`, optional `mip_gap` | [ilp](algorithms/ilp.md#reported-values) |
-| `qubo`, `qubo_b`, `qc` | `penalty`, `variables`, `slack_bits`, `model_memory_bytes`, `energy`, `iterations`, `raw_items`, `raw_value`, `raw_weight`, `feasible_before_repair`, `repaired`, `build_time_s`, `solve_time_s`, `decode_time_s` | [qubo](algorithms/qubo.md#5-reported-values) |
+| `qubo_octave`, `qubo_matlab`, `qubo_a10` | `penalty`, `variables`, `slack_bits`, `model_memory_bytes`, `energy`, `iterations`, `raw_items`, `raw_value`, `raw_weight`, `feasible_before_repair`, `repaired`, `build_time_s`, `solve_time_s`, `decode_time_s` | [qubo_octave](algorithms/qubo_octave.md#5-reported-values) |
 | `greedy` | `greedy_value`, `single_value`, `chose_single` | [greedy](algorithms/greedy.md#5-reported-values) |
 | `sa` | `penalty`, `proposals`, `accepted`, `t_start`, `t_end` | [sa](algorithms/sa.md#5-reported-values) |
 | `ga` | `evaluations`, `generations` | [ga](algorithms/ga.md#5-reported-values) |
@@ -200,7 +200,7 @@ The input of a server run (`POST /api/v1/runs`) and of the benchmarks' `--reques
   "parameters": { "seed": 2026, "instances": { "count": 100, "...": "..." }, "dp": { "repeats": 5 }, "...": "..." },
   "summary": { "num_instances": 100, "total_time_seconds": 68.0,
                "ranking_by_median_time": ["...", "..."],
-               "algorithms": { "qubo": { "num_optimal": 44, "mean_gap_percent": 1.02, "...": "..." } } },
+               "algorithms": { "qubo_octave": { "num_optimal": 44, "mean_gap_percent": 1.02, "...": "..." } } },
   "instances": [
     { "id": 1, "family": "uncorrelated", "n": 10, "capacity": 285,
       "weights": ["..."], "values": ["..."], "optimum": 345, "optimal_items": ["..."],
